@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:todo_list11flu/add/add_page.dart';
 import 'dart:math';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:todo_list11flu/home/home_cubit.dart';
+import 'package:todo_list11flu/home/home_state.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
 
   final String title;
 
-//Выделяет память для вашего экрана с состоянием
+  //Выделяет память для вашего экрана с состоянием
   @override
   State<MyHomePage> createState() {
     print("Home Page createState");
@@ -16,13 +19,20 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
- // TextEditingController textEditingController = TextEditingController();
+  // TextEditingController textEditingController = TextEditingController();
   //"Экран создается в памяти и готов к прорисовке"
 
   int counter = 0;
+
   bool isTextVisible = true;
   Color containerColor = Colors.blue;
-  List<Color> _colorList = [Colors.blue, Colors.red, Colors.black, Colors.yellow, Colors.green];
+  List<Color> _colorList = [
+    Colors.blue,
+    Colors.red,
+    Colors.black,
+    Colors.yellow,
+    Colors.green,
+  ];
 
   @override
   void initState() {
@@ -34,7 +44,39 @@ class _MyHomePageState extends State<MyHomePage> {
     //инициализировать свойства без значений
   }
 
-//Прорисовка интерфейса с готовыми данными
+  //Прорисовка интерфейса с готовыми данными
+  // @override
+  // Widget build(BuildContext context) {
+  //   print("Home Page build");
+  //   return Scaffold(
+  //     appBar: AppBar(
+  //       backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+  //       title: Text(widget.title),
+  //     ),
+  //     body: Center(
+  //       child: Column(
+  //         mainAxisAlignment: .center,
+  //         children: [
+  //           Visibility(
+  //             visible: isTextVisible,
+  //             child: Text('You have pushed the button this many times:')
+  //             ),
+  //           Text(
+  //             '$counter',
+  //             style: Theme.of(context).textTheme.headlineMedium,
+  //           ),
+  //           Container(width: 200, height: 100, color: containerColor)
+  //         ],
+  //       ),
+  //     ),
+  //     floatingActionButton: FloatingActionButton(
+  //       onPressed: _onAddTap,
+  //       tooltip: 'Increment',
+  //       child: const Icon(Icons.add),
+  //     ),
+  //   );
+  // }
+
   @override
   Widget build(BuildContext context) {
     print("Home Page build");
@@ -47,27 +89,31 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Column(
           mainAxisAlignment: .center,
           children: [
-            Visibility(
-              visible: isTextVisible,
-              child: Text('You have pushed the button this many times:')
-              ),
-            Text(
-              '$counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            BlocBuilder<HomeCubit, HomeState>(
+              builder: (context, state) {
+                return Container(
+                  width: 300,
+                  height: 300,
+                  color: state.color,
+                  child: Center(
+                    child: Text("${state.counter}", style: TextStyle(fontSize: 24)),
+                  ),
+                );
+              },
             ),
-            Container(width: 200, height: 100, color: containerColor)
+            TextButton(onPressed: _onChangeColor, child: Text("Покрасить"))
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _onAddTap,
+        onPressed: _onPlusTap,
         tooltip: 'Increment',
         child: const Icon(Icons.add),
       ),
     );
   }
 
-//удаляет экран с памяти
+  //удаляет экран с памяти
   @override
   void dispose() {
     // TODO: implement dispose
@@ -78,13 +124,23 @@ class _MyHomePageState extends State<MyHomePage> {
     print("Home Page dispose");
   }
 
+  void _onPlusTap() {
+    // setState(() {
+    //   counter ++;
+    // });
+
+    context.read<HomeCubit>().incrementCounter();
+  }
+
+  void _onChangeColor() {
+    context.read<HomeCubit>().changeColor();
+  }
+
   void _onAddTap() async {
-    
     // final result = await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddPage(title: "")));
     // if (result != null) {
     //   print("Текст со второго экрана: $result");
     // }
-   
 
     setState(() {
       counter += 1;
@@ -92,8 +148,7 @@ class _MyHomePageState extends State<MyHomePage> {
       containerColor = _colorList[Random().nextInt(_colorList.length)];
 
       //принуждает метод build отработать еще раз
-
     });
-     print(counter);
+    print(counter);
   }
 }
