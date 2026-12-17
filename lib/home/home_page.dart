@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:todo_list11flu/add/add_cubit.dart';
 import 'package:todo_list11flu/add/add_page.dart';
 import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,21 +23,14 @@ class _MyHomePageState extends State<MyHomePage> {
   // TextEditingController textEditingController = TextEditingController();
   //"Экран создается в памяти и готов к прорисовке"
 
-  int counter = 0;
-
-  bool isTextVisible = true;
-  Color containerColor = Colors.blue;
-  List<Color> _colorList = [
-    Colors.blue,
-    Colors.red,
-    Colors.black,
-    Colors.yellow,
-    Colors.green,
-  ];
+  bool isEmpty = false;
 
   @override
   void initState() {
     // TODO: implement initState
+
+    _getTodoList();
+
     super.initState();
     print("Home Page initState");
     //загружаем данные из сети либо локального устройства
@@ -48,6 +42,7 @@ class _MyHomePageState extends State<MyHomePage> {
   // @override
   // Widget build(BuildContext context) {
   //   print("Home Page build");
+
   //   return Scaffold(
   //     appBar: AppBar(
   //       backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -85,28 +80,38 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            BlocBuilder<HomeCubit, HomeState>(
-              builder: (context, state) {
-                return Container(
-                  width: 300,
-                  height: 300,
-                  color: state.color,
-                  child: Center(
-                    child: Text("${state.counter}", style: TextStyle(fontSize: 24)),
+      body: BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) {
+          if (state.status == .empty) {
+            return Center(
+              child: Text(
+                "У вас на сегодня нет задач, добавьте первую задачу!",
+              ),
+            );
+          } else if (state.status == .isLoading) {
+            return Center(child: CircularProgressIndicator());
+          } else {
+            return Center(
+              child: Column(
+                mainAxisAlignment: .center,
+                children: [
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: state.todoList.length,
+                      itemBuilder: (context, index) {
+                        final item = state.todoList[index];
+                        return ListTile(title: Text("$item"));
+                      },
+                    ),
                   ),
-                );
-              },
-            ),
-            TextButton(onPressed: _onChangeColor, child: Text("Покрасить"))
-          ],
-        ),
+                ],
+              ),
+            );
+          }
+        },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _onPlusTap,
+        onPressed: _onAddTap,
         tooltip: 'Increment',
         child: const Icon(Icons.add),
       ),
@@ -124,31 +129,22 @@ class _MyHomePageState extends State<MyHomePage> {
     print("Home Page dispose");
   }
 
-  void _onPlusTap() {
-    // setState(() {
-    //   counter ++;
-    // });
-
-    context.read<HomeCubit>().incrementCounter();
-  }
-
-  void _onChangeColor() {
-    context.read<HomeCubit>().changeColor();
-  }
-
   void _onAddTap() async {
-    // final result = await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddPage(title: "")));
-    // if (result != null) {
-    //   print("Текст со второго экрана: $result");
-    // }
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BlocProvider(
+          create: (_) => AddCubit(),
+          child: AddPage(title: ""),
+        ),
+      ),
+    );
+    if (result != null) {
+      print("Текст со второго экрана: $result");
+    }
+  }
 
-    setState(() {
-      counter += 1;
-      isTextVisible = !isTextVisible;
-      containerColor = _colorList[Random().nextInt(_colorList.length)];
-
-      //принуждает метод build отработать еще раз
-    });
-    print(counter);
+  void _getTodoList() async {
+    await Future.delayed(Duration(seconds: 3));
+    context.read<HomeCubit>().getTodoList();
   }
 }

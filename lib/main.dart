@@ -18,11 +18,10 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: 
-      BlocProvider(
+      home: BlocProvider(
         create: (_) => HomeCubit(), 
         child: const MyHomePage(title: 'Flutter Demo Home Page')
-        )
+        ) 
     );
   }
 }

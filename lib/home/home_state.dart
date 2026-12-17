@@ -1,13 +1,19 @@
 
 import 'package:flutter/material.dart';
 
+enum TodoStatus {
+  success,
+  empty, 
+  isLoading
+}
+
 class HomeState {
-   final int counter;
-   final Color color;
+   TodoStatus status;
+   List<String> todoList;
 
-   const HomeState({required this.counter, required this.color});
+   HomeState({required this.status, required this.todoList});
 
-   HomeState copyWith({int? counter, Color? color}) {
-    return HomeState(counter: counter ?? this.counter, color: color ?? this.color);
-   }
+  HomeState copyWith({TodoStatus? status, List<String>? todoList}) {
+    return HomeState(status: status ?? this.status, todoList: todoList ?? this.todoList);
+  }
 }

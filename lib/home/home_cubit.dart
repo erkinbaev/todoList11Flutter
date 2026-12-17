@@ -13,15 +13,16 @@ import 'package:todo_list11flu/home/home_state.dart';
 // }
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit() : super(HomeState(counter: 0, color: Colors.red)) ;
-  List<Color> _colorList = [Colors.blue, Colors.red, Colors.black, Colors.yellow, Colors.green];
+  HomeCubit() : super(HomeState(status: .isLoading, todoList: [])) ;
+  List<String> _todoList = ["Прочитать книгу", "Купить телефон", "Записаться на курсы"];
 
+ 
 
-  void incrementCounter() {
-    emit(state.copyWith(counter: state.counter + 1));
-  }
-
-  void changeColor() {
-    emit(state.copyWith(color: _colorList[Random().nextInt(_colorList.length)]));
+  void getTodoList() {
+    if (_todoList.isEmpty == false) {
+      emit(state.copyWith(status: .success, todoList: _todoList));
+    } else {
+      emit(state.copyWith(status: .empty, todoList: []));
+    }
   }
 }

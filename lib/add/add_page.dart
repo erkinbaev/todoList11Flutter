@@ -1,6 +1,8 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:todo_list11flu/add/add_cubit.dart';
+import 'package:todo_list11flu/add/add_state.dart';
 
 class AddPage extends StatefulWidget {
   const AddPage({super.key, required this.title});
@@ -17,6 +19,7 @@ class AddPage extends StatefulWidget {
 class _AddPageState extends State<AddPage> {
   TextEditingController _textEditingController = TextEditingController();
   late Timer timer;
+  bool isSuccess = false;
 
   @override
   void initState() {
@@ -32,7 +35,25 @@ class _AddPageState extends State<AddPage> {
   @override
   Widget build(BuildContext context) {
      print("Add Page build");
-    return Scaffold(
+  return BlocListener<AddCubit, AddState>(listener:(context, state) {
+    if (state.status == .empty) {
+      isSuccess = false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("${state.message}"), backgroundColor: Colors.red, duration: Duration(seconds: 2))
+      );
+    } else if (state.status == .notEnoughSymbols) {
+      isSuccess = false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("${state.message}"), backgroundColor:  Colors.red, duration: Duration(seconds: 2))
+      );
+    } else {
+      isSuccess = true;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("${state.message}"), backgroundColor:  Colors.green, duration: Duration(seconds: 2))
+      );
+    }
+  },
+  child: Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text("Новая задача"),
@@ -54,7 +75,10 @@ class _AddPageState extends State<AddPage> {
           ],
         ),
       ),
-    );
+    ),
+  );
+
+    
   }
 
   @override
@@ -66,8 +90,11 @@ class _AddPageState extends State<AddPage> {
      print("Add Page dispose");
   }
 
-  void _onSaveTap() {
-    Navigator.of(context).pop(_textEditingController.text);
+  void _onSaveTap() async {
+    context.read<AddCubit>().addTodo(_textEditingController.text);
+    if (!isSuccess) {
+      await Future.delayed(Duration(seconds: 3));
+      Navigator.of(context).pop(_textEditingController.text);
+    }
   }
-
 }
